@@ -45,7 +45,7 @@ const destinations = [
       .contact-email .eyebrow{display:block;color:#d39a78;margin-bottom:9px}
       .contact-email a{display:inline-block;color:var(--bone);font-family:var(--display);font-size:clamp(17px,2vw,22px);font-weight:500;overflow-wrap:anywhere;border-bottom:1px solid rgba(243,240,232,.5);padding-bottom:4px}
       .contact-email a:hover{color:#d39a78}
-      .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:19px 16px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}.field label{font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(243,240,232,.75)}.field input,.field select,.field textarea{width:100%;min-height:47px;border:1px solid rgba(243,240,232,.33);border-radius:0;background:rgba(255,255,255,.035);padding:11px 12px;color:var(--bone)}.field select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23f3f0e8' stroke-width='1.4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}.field select option{color:var(--ink)}.field textarea{min-height:122px;resize:vertical}.field input::placeholder,.field textarea::placeholder{color:rgba(243,240,232,.42)}.form-submit{margin-top:23px}
+      .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:19px 16px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}.field label{font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(243,240,232,.75)}.field input,.field select,.field textarea{width:100%;min-height:47px;border:1px solid rgba(243,240,232,.33);border-radius:0;background:rgba(255,255,255,.035);padding:11px 12px;color:var(--bone)}.field select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23f3f0e8' stroke-width='1.4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}.field select option{color:var(--ink)}.field textarea{min-height:122px;resize:vertical}.field input::placeholder,.field textarea::placeholder{color:rgba(243,240,232,.42)}.form-submit{margin-top:23px}.form-status{display:none;margin-top:18px;padding:14px 16px;border:1px solid rgba(243,240,232,.35);font-size:14px}.form-status.visible{display:block}.form-status.success{background:rgba(163,191,143,.12);color:#dceacb}.form-status.error{background:rgba(196,112,82,.12);color:#f1c0ac}.form-submit:disabled{cursor:wait;opacity:.65}
       .footer{background:#0d241e;color:rgba(243,240,232,.7);padding:25px 0}.footer-inner{display:flex;justify-content:space-between;align-items:center;gap:20px}.footer .brand{color:var(--bone)}.footer p{font:10px var(--mono);letter-spacing:.06em;margin:0}.footer a:not(.brand){font:10px var(--mono);text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid rgba(243,240,232,.5);padding-bottom:4px}
       .footer-email{font:10px var(--mono);letter-spacing:.04em;color:var(--bone);overflow-wrap:anywhere;border-bottom:1px solid rgba(243,240,232,.5);padding-bottom:4px}
       @media(max-width:850px){.wrap{width:min(calc(100% - 40px),var(--wrap))}.nav-links{gap:17px}.nav-links a{font-size:9px}.section-pad{padding:82px 0}.intro{gap:7%}.destination{min-height:300px}.experience-row{grid-template-columns:45px 1fr 1.1fr 25px;gap:14px}.tailor-text{padding:60px 38px}.contact-grid{gap:7%}}
@@ -211,6 +211,7 @@ const destinations = [
               <div class="field full"><label for="message">Your trip idea *</label><textarea id="message" name="message" required maxlength="3000" placeholder="The kind of places, riding or moments you are hoping to find…"></textarea></div>
             </div>
             <button class="button form-submit" type="submit">Start planning your expedition <span aria-hidden="true">↗</span></button>
+            <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
           </form>
         </div>
       </section>
@@ -237,6 +238,40 @@ const destinations = [
         menuButton?.setAttribute('aria-expanded', 'false');
         if (menuButton) menuButton.textContent = 'Menu';
       }));
+
+      const enquiryForm = document.querySelector('#enquiry-form');
+      const formStatus = document.querySelector('#form-status');
+      const submitButton = enquiryForm?.querySelector('.form-submit');
+
+      enquiryForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!(enquiryForm instanceof HTMLFormElement) || !(submitButton instanceof HTMLButtonElement) || !(formStatus instanceof HTMLElement)) return;
+
+        submitButton.disabled = true;
+        submitButton.textContent = 'Sending...';
+        formStatus.className = 'form-status';
+        formStatus.textContent = '';
+
+        try {
+          const response = await fetch(enquiryForm.action, {
+            method: 'POST',
+            body: new FormData(enquiryForm),
+            headers: { Accept: 'application/json' },
+          });
+
+          if (!response.ok) throw new Error('Form submission failed');
+
+          enquiryForm.reset();
+          formStatus.className = 'form-status visible success';
+          formStatus.textContent = 'Thank you. Your trip enquiry has been sent—we will be in touch soon.';
+        } catch {
+          formStatus.className = 'form-status visible error';
+          formStatus.textContent = 'We could not send your enquiry. Please try again or email wildloopexpeditions@gmail.com.';
+        } finally {
+          submitButton.disabled = false;
+          submitButton.innerHTML = 'Start planning your expedition <span aria-hidden="true">↗</span>';
+        }
+      });
     </script>
   </body>
 </html>
