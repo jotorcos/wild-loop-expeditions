@@ -1,9 +1,10 @@
 name: Deploy Astro site to GitHub Pages
 
-# The site source lives on build/wild-loop-expeditions-site.
-# Keep a manual deployment path from main; automatic deployments run from the source branch.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - website-alignment
 
 permissions:
   contents: read
@@ -17,11 +18,12 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Check out site source
+      - name: Checkout alignment website
         uses: actions/checkout@v4
         with:
-          ref: build/wild-loop-expeditions-site
+          ref: website-alignment
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -51,7 +53,8 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
-      - name: Deploy to GitHub Pages
+      - name: Deploy alignment to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
