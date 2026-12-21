@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - website-alignment
+      - main
 
 permissions:
   contents: read
@@ -20,10 +20,8 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout alignment website
+      - name: Checkout main website
         uses: actions/checkout@v4
-        with:
-          ref: website-alignment
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -55,6 +53,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: Deploy alignment to GitHub Pages
+      - name: Deploy main to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
