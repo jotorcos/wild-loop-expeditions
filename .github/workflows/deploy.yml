@@ -20,17 +20,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout production website
-        uses: actions/checkout@v4
-        with:
-          ref: build/wild-loop-expeditions-site
-          path: production
-
-      - name: Checkout preview website
+      - name: Checkout alignment website
         uses: actions/checkout@v4
         with:
           ref: website-alignment
-          path: preview
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -40,35 +33,19 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Build production website
-        working-directory: production
-        run: |
-          npm install
-          npm run check
-          npm run build
+      - name: Install dependencies
+        run: npm install
 
-      - name: Prepare combined website
-        run: |
-          mkdir -p site
-          cp -R production/dist/. site/
+      - name: Check Astro project
+        run: npm run check
 
-      - name: Build preview website
-        working-directory: preview
-        run: |
-          npm install
-          npm run check
-          sed -i "s|base: '/wild-loop-expeditions'|base: '/wild-loop-expeditions/preview'|" astro.config.mjs
-          npm run build
-
-      - name: Add preview to website
-        run: |
-          mkdir -p site/preview
-          cp -R preview/dist/. site/preview/
+      - name: Build site
+        run: npm run build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: ./dist
 
   deploy:
     needs: build
@@ -78,6 +55,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: Deploy to GitHub Pages
+      - name: Deploy alignment to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
